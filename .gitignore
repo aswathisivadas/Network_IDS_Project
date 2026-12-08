@@ -1,10 +1,7 @@
-# Ignore large dataset and binary files
-*.csv
-*.pcap
-*.pkl
-
-# Ignore Python environment and cache
+venv/
+.venv/
 __pycache__/
 *.pyc
-.venv/
-venv/
+data/extracted/*.csv
+data/pcap/
+.env

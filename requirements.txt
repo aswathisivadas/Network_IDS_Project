@@ -1,0 +1,12 @@
+# Pinned to the versions the bundled model was trained/tested with
+numpy==2.5.1
+pandas==3.0.5
+scikit-learn==1.9.0
+lightgbm==4.7.0
+joblib==1.5.3
+
+# Previously missing from requirements.txt (the code imports them)
+shap
+pyodbc
+pyshark
+streamlit
