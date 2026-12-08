@@ -1,4 +1,4 @@
-# AI-NwIDS – AI-based Network Intrusion Detection System
+# Intelligent Real-Time Network Defense Framework with Explainable AI and Attack Impact Simulation
 
 Captures live traffic, groups it into flows, classifies each flow with LightGBM,
 explains the decision with SHAP, simulates the blast radius on a Digital Twin,
