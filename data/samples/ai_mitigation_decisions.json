@@ -1,0 +1,159 @@
+
+{
+    "dataset_type": "synthetic",
+    "description": "Sample AI mitigation recommendations for offline development and testing only.",
+    "decisions": [
+        {
+            "decision_id": 1,
+            "incident_id": 1001,
+            "attack_type": "Port Scan",
+            "decision": {
+                "action": "rate_limit",
+                "risk_level": "medium",
+                "target_ip": "192.0.2.10",
+                "duration_seconds": 300,
+                "reasoning": "Repeated scanning activity requires review and proportionate mitigation.",
+                "evidence_used": ["Multiple destination ports"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 2.1,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 2,
+            "incident_id": 1002,
+            "attack_type": "DoS",
+            "decision": {
+                "action": "rate_limit",
+                "risk_level": "high",
+                "target_ip": "192.0.2.20",
+                "duration_seconds": 600,
+                "reasoning": "Abnormal traffic volume requires investigation.",
+                "evidence_used": ["High packet rate"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 2.5,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 3,
+            "incident_id": 1003,
+            "attack_type": "DDoS",
+            "decision": {
+                "action": "manual_review",
+                "risk_level": "critical",
+                "target_ip": null,
+                "duration_seconds": 0,
+                "reasoning": "Multiple suspected sources require independent verification.",
+                "evidence_used": ["Multiple source hosts"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 3.2,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 4,
+            "incident_id": 1004,
+            "attack_type": "Brute Force",
+            "decision": {
+                "action": "block_source",
+                "risk_level": "high",
+                "target_ip": "192.0.2.40",
+                "duration_seconds": 900,
+                "reasoning": "Repeated suspicious connection attempts require verification.",
+                "evidence_used": ["Repeated connection attempts"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 1.9,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 5,
+            "incident_id": 1005,
+            "attack_type": "Web Attack",
+            "decision": {
+                "action": "alert",
+                "risk_level": "medium",
+                "target_ip": "192.0.2.50",
+                "duration_seconds": 0,
+                "reasoning": "Suspicious web traffic requires investigation.",
+                "evidence_used": ["Repeated web-service requests"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 2.4,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 6,
+            "incident_id": 1006,
+            "attack_type": "Botnet",
+            "decision": {
+                "action": "manual_review",
+                "risk_level": "high",
+                "target_ip": "192.0.2.60",
+                "duration_seconds": 0,
+                "reasoning": "Suspicious outbound communication requires investigation.",
+                "evidence_used": ["Repeated outbound communication"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 2.7,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 7,
+            "incident_id": 1007,
+            "attack_type": "Infiltration",
+            "decision": {
+                "action": "isolate_host",
+                "risk_level": "high",
+                "target_ip": "192.0.2.70",
+                "duration_seconds": 1800,
+                "reasoning": "Suspected lateral communication requires manual verification before isolation.",
+                "evidence_used": ["Suspicious internal communication"],
+                "requires_manual_review": true
+            },
+            "decision_source": "mock",
+            "model": "mock-model",
+            "latency_seconds": 2.8,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        },
+        {
+            "decision_id": 8,
+            "incident_id": 1008,
+            "attack_type": "Port Scan",
+            "decision": {
+                "action": "manual_review",
+                "risk_level": "medium",
+                "target_ip": null,
+                "duration_seconds": 0,
+                "reasoning": "AI decision unavailable. Review existing rule-based recommendations.",
+                "evidence_used": [],
+                "requires_manual_review": true
+            },
+            "decision_source": "safe_fallback",
+            "model": null,
+            "latency_seconds": 10.0,
+            "policy_status": "Pending",
+            "enforcement_status": "NotExecuted"
+        }
+    ]
+}

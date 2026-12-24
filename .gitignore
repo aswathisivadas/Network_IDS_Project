@@ -5,3 +5,7 @@ __pycache__/
 data/extracted/*.csv
 data/pcap/
 .env
+
+.env
+
+/live_ai_*.log

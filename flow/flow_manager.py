@@ -11,6 +11,9 @@ from digital_twin.network_twin import NetworkTwin
 from digital_twin.impact_simulator import ImpactSimulator
 from mitigation.mitigation import MitigationEngine
 
+from mitigation.context_builder import ContextBuilder
+from mitigation.ai_worker import AIMitigationWorker
+from mitigation.network_scope import NetworkScope
 
 class FlowManager:
 
@@ -32,6 +35,10 @@ class FlowManager:
         self.mitigation_engine = MitigationEngine(
             self.detector.memory
         )
+
+        self.context_builder = ContextBuilder()
+        self.network_scope = NetworkScope()
+        self.ai_worker = AIMitigationWorker()
 
         # ---------------------------------------------------------
         # DIGITAL TWIN RUNTIME CACHE
@@ -1860,6 +1867,7 @@ class FlowManager:
             # COLLECTIVE MEMORY
             # -----------------------------------------------------
 
+            memory = None
             try:
 
                 memory = (
@@ -1910,14 +1918,56 @@ class FlowManager:
                 )
             )
 
-            # Store mitigation recommendations for the dashboard
+
+            # Existing rule-based mitigation
+
+
             if incident_id and final_prediction != "Normal":
+
+
                 self.mitigation_engine.apply(
                     incident_id,
                     final_prediction,
                     flow.forward_ip,
                     flow.backward_ip
                 )
+
+                # AI mitigation recommendation
+
+                try:
+
+
+                    context = self.context_builder.build(
+                        incident_id=incident_id,
+                        attack_type=final_prediction,
+                        source_ip=flow.forward_ip,
+                        destination_ip=flow.backward_ip,
+                        source_port=flow.forward_port,
+                        destination_port=flow.backward_port,
+                        ml_prediction=prediction,
+                        ml_confidence=ml_state["confidence"],
+                        behavioural_evidence=evidence,
+                        xai_result=self.detector.last_xai,
+                        memory_rows=memory,
+                        simulation_result=simulation_result
+                    )
+
+
+
+
+                    if self.network_scope.is_allowed(
+                        flow.forward_ip,
+                        flow.backward_ip
+                    ):
+                        self.ai_worker.submit(context)
+
+                except Exception as error:
+
+                    print(
+                        "[AI MITIGATION] Integration error:",
+                        repr(error)
+                    )
+
 
             # =====================================================
             # FINAL RESULT

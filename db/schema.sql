@@ -66,3 +66,40 @@ GO
 UPDATE dbo.Incidents SET LastSeen = Timestamp WHERE LastSeen IS NULL;
 UPDATE dbo.Incidents SET HitCount = 1 WHERE HitCount IS NULL;
 GO
+
+-- AI-generated mitigation recommendations
+IF OBJECT_ID('dbo.AIMitigationDecisions', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.AIMitigationDecisions (
+        DecisionID INT IDENTITY(1,1) PRIMARY KEY,
+        IncidentID INT NOT NULL,
+        AttackType NVARCHAR(100) NOT NULL,
+        Action NVARCHAR(50) NOT NULL,
+        RiskLevel NVARCHAR(20) NOT NULL,
+        TargetIP VARCHAR(45) NULL,
+        DurationSeconds INT NOT NULL DEFAULT 0,
+        Reasoning NVARCHAR(MAX) NOT NULL,
+        EvidenceUsed NVARCHAR(MAX) NULL,
+        RequiresManualReview BIT NOT NULL DEFAULT 1,
+        DecisionSource NVARCHAR(30) NOT NULL,
+        ModelName NVARCHAR(100) NULL,
+        LatencySeconds FLOAT NULL,
+        PolicyStatus NVARCHAR(30) NOT NULL DEFAULT 'Pending',
+        EnforcementStatus NVARCHAR(30) NOT NULL DEFAULT 'NotExecuted',
+        CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+
+        CONSTRAINT FK_AIMitigation_Incident
+            FOREIGN KEY (IncidentID)
+            REFERENCES dbo.Incidents(IncidentID),
+
+        CONSTRAINT CK_AI_Duration
+            CHECK (DurationSeconds BETWEEN 0 AND 3600),
+
+        CONSTRAINT CK_AI_RiskLevel
+            CHECK (RiskLevel IN ('low', 'medium', 'high', 'critical'))
+    );
+
+    CREATE INDEX IX_AIMitigation_IncidentID
+        ON dbo.AIMitigationDecisions(IncidentID);
+END;
+GO
