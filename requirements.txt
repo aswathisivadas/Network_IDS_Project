@@ -10,3 +10,8 @@ shap
 pyodbc
 pyshark
 streamlit
+
+# AI mitigation dependencies
+google-genai==3.12.0
+pydantic==2.14.4
+python-dotenv==1.2.4
