@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from collections import defaultdict
 import json
+import uuid
 
 from flow.flow import Flow
 from flow.flow_key import FlowKey
@@ -11,6 +12,9 @@ from digital_twin.network_twin import NetworkTwin
 from digital_twin.impact_simulator import ImpactSimulator
 from mitigation.mitigation import MitigationEngine
 
+from firewall.enforcer import FirewallEnforcer
+from firewall.rollback import FirewallRollback
+from firewall.verifier import FirewallVerifier
 
 class FlowManager:
 
@@ -33,6 +37,22 @@ class FlowManager:
             self.detector.memory
         )
 
+        # ---------------------------------------------------------
+        # FIREWALL ENFORCEMENT (SIMULATION MODE)
+        # ---------------------------------------------------------
+
+        self.firewall = FirewallEnforcer(
+            mode="simulation",
+            rule_duration_seconds=300
+        )
+
+        self.firewall_rollback = FirewallRollback(
+            self.firewall
+        )
+
+        self.firewall_verifier = FirewallVerifier(
+            self.firewall
+        )
         # ---------------------------------------------------------
         # DIGITAL TWIN RUNTIME CACHE
         # ---------------------------------------------------------
@@ -1186,6 +1206,23 @@ class FlowManager:
                 e
             )
 
+            # Generate a temporary incident ID
+            # when SQL Server is unavailable.
+            incident_id = f"RUNTIME-{uuid.uuid4().hex[:12]}"
+
+            self.behaviour_incidents[
+                incident_key
+            ] = incident_id
+
+            self.detector.last_incident_id = incident_id
+
+            print(
+                "[BEHAVIOUR] Runtime IncidentID:",
+                incident_id
+            )
+
+            return incident_id
+
             return None
 
     # =============================================================
@@ -1910,13 +1947,75 @@ class FlowManager:
                 )
             )
 
-            # Store mitigation recommendations for the dashboard
+            # -----------------------------------------------------
+            # STORE MITIGATION RECOMMENDATIONS
+            # -----------------------------------------------------
+
             if incident_id and final_prediction != "Normal":
+
                 self.mitigation_engine.apply(
                     incident_id,
                     final_prediction,
                     flow.forward_ip,
                     flow.backward_ip
+                )
+
+            # -----------------------------------------------------
+            # FIREWALL ENFORCEMENT (SIMULATION MODE)
+            # -----------------------------------------------------
+            # This creates an in-memory simulated rule only.
+            # It does not block real traffic on Windows, Kali, or GNS3.
+            # Response flows are excluded from enforcement.
+            # -----------------------------------------------------
+
+            if (
+                incident_id
+                and final_prediction != "Normal"
+                and not getattr(flow, "is_reply", False)
+            ):
+
+                try:
+
+                    firewall_rule = self.firewall.apply_block(
+                        source_ip=flow.forward_ip,
+                        incident_id=incident_id,
+                        reason=final_prediction
+                    )
+
+                    print()
+                    print(
+                        "---------- FIREWALL ENFORCEMENT ----------"
+                    )
+                    print("Mode       :", firewall_rule["mode"])
+                    print("Action     :", firewall_rule["action"])
+                    print("Source IP  :", firewall_rule["source_ip"])
+                    print("Incident ID:", firewall_rule["incident_id"])
+                    print("Status     :", firewall_rule["status"])
+
+                    is_blocked = self.firewall_verifier.is_blocked(
+                        flow.forward_ip
+                    )
+
+                    print(
+                        "Verification:",
+                        "PASSED" if is_blocked else "FAILED"
+                    )
+                    print(
+                        "-------------------------------------------"
+                    )
+
+                except Exception as firewall_error:
+
+                    print(
+                        "[FIREWALL ERROR]",
+                        type(firewall_error).__name__,
+                        firewall_error
+                    )
+
+            elif getattr(flow, "is_reply", False):
+
+                print(
+                    "[FIREWALL] Response traffic excluded from blocking."
                 )
 
             # =====================================================
