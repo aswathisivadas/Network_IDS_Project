@@ -5,43 +5,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from explainable_ai.xai import ExplainableAI
 
-
-# Create XAI object
 xai = ExplainableAI()
 
-
-# Test feature values
 features = [
-    100000,   # Flow Duration
-    20,       # Tot Fwd Pkts
-    5,        # Tot Bwd Pkts
-    2000,     # TotLen Fwd Pkts
-    500,      # TotLen Bwd Pkts
-    250,      # Flow Pkts/s
-    25000,    # Flow Byts/s
-    100,      # Pkt Size Avg
-    95,       # Pkt Len Mean
-    20,       # Pkt Len Std
-    400,      # Pkt Len Var
-    150,      # Pkt Len Max
-    40,       # Pkt Len Min
-    10,       # SYN Flag Cnt
-    15,       # ACK Flag Cnt
-    0,        # FIN Flag Cnt
-    0,        # RST Flag Cnt
-    5,        # PSH Flag Cnt
-    0,        # URG Flag Cnt
-    100,      # Fwd Pkt Len Mean
-    100,      # Bwd Pkt Len Mean
-    1000,     # Flow IAT Mean
-    500,      # Flow IAT Std
-    2000,     # Flow IAT Max
-    100,      # Flow IAT Min
-    1000       # Fwd IAT Mean
+    100000, 20, 5, 2000, 500, 250, 25000,
+    100, 95, 20, 400, 150, 40, 10, 15,
+    0, 0, 5, 0, 100, 100, 1000, 500,
+    2000, 100, 1000
 ]
 
+print("\n====================================")
+print("       TESTING ALL 8 XAI CLASSES")
+print("====================================")
 
-# Generate explanation
-result = xai.explain(features)
+for class_index, class_name in enumerate(xai.class_names):
 
-print("\nXAI TEST COMPLETED")
+    print(f"\nTesting: {class_name}")
+
+    result = xai.explain(features, prediction=class_name)
+
+    assert result["prediction"] == class_name
+    assert result["class_index"] == class_index
+    assert len(result["contributions"]) == 26
+
+    print(f"PASS: {class_name}")
+
+print("\n====================================")
+print(" ALL 8 XAI CLASS TESTS COMPLETED")
+print("====================================")
